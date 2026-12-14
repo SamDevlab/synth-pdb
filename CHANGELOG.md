@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Upgrade notes
+- Batched peptide structures now contain one additional atom (`OXT`) per
+  chain, in both backbone-only and full-atom modes. This also changes the
+  atom count of ensembles returned by `PeptideGenerator.generate_ensemble()`.
+
 ## [2.5.0] - 2026-12-13
 
 ### Upgrade notes
