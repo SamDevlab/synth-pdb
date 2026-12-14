@@ -416,7 +416,32 @@ class BatchedGenerator:
         self.n_res = current_res_global_idx
 
     def _place_terminal_oxygens(self, coords: np.ndarray) -> None:
-        """Place each OXT opposite O in the CA-C-O plane, across the batch."""
+        """Place each OXT opposite O in the CA-C-O plane, across the batch.
+
+        A free C-terminus has two oxygen atoms attached to the same carbon.
+        The carbon is approximately trigonal planar, so OXT belongs on the
+        opposite side of the CA-C axis from the carbonyl oxygen. Simply
+        retaining the template oxygen after the NeRF walk would not ensure
+        this: the walk independently sets the carbonyl O orientation.
+
+        Decompose the existing C-O vector into axial and perpendicular
+        components relative to C-CA. Normalize the perpendicular component
+        and reverse it for OXT, then apply the desired bond length and angle.
+        This is equivalent to putting the two oxygen dihedrals opposite one
+        another, without having to extract and reconstruct torsion angles.
+
+        The axis and radial vectors have shape (B, 3), so these calculations
+        remain independent for every structure even when drift is enabled.
+        Use the final written CA, C and O positions rather than the idealized
+        walk coordinates in full-atom mode, where template alignment can
+        introduce small differences.
+
+        A separate terminal slot per chain keeps residue and chain metadata
+        aligned with coordinates, including sequences of one residue. Internal
+        residues never receive OXT because their carbonyl carbon is joined to
+        the next residue by a peptide bond. No HXT is introduced here; this
+        change only restores the terminal heavy atom requested by the issue.
+        """
         for i, (oxt_idx, bond, angle) in self.terminal_oxygens.items():
             names = self.template_atom_names[i] if self.full_atom else ["N", "CA", "C", "O"]
             offset = self.offsets[i]
