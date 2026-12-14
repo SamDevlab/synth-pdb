@@ -1,0 +1,26 @@
+name: Lab batched terminal oxygen
+on:
+  push:
+    branches: [lab/cp127-batched-oxt]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install uv
+      - run: uv pip install --system --torch-backend cpu -e '.[dev,physics,saxs,test]'
+      - run: python -m ruff check synth_pdb/
+      - run: python -m black --check synth_pdb/batch_generator.py tests/test_batch_generator.py tests/test_batch_terminal_oxygen.py
+      - run: python -m mypy synth_pdb/
+      - name: Focused regression and parity
+        run: python -m pytest -o addopts='' -q tests/test_batch_terminal_oxygen.py tests/test_batch_generator.py tests/test_batch_generator_coverage.py tests/test_generator_parity.py tests/test_multichain.py tests/test_ensemble_analysis.py tests/test_generated_geometry_validity.py tests/test_proline_kink.py
+      - name: Full unit suite
+        run: python -m pytest -n auto --dist worksteal --durations=15
