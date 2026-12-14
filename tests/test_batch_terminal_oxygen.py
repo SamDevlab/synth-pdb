@@ -8,7 +8,7 @@ from synth_pdb.batch_generator import BatchedGenerator
 
 @pytest.mark.parametrize("full_atom", [False, True])
 @pytest.mark.parametrize("sequence", ["A", "ACDEFGHIK", "ACD:FGH", "A:G"])
-def test_batch_terminal_oxygen(sequence, full_atom):
+def test_batch_terminal_oxygen(sequence: str, full_atom: bool) -> None:
     batch = BatchedGenerator(sequence, n_batch=3, full_atom=full_atom).generate_batch(
         seed=1, drift=5.0
     )
